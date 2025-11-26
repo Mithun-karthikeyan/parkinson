@@ -1,0 +1,73 @@
+{
+  "name": "parkinson-2d-analysis",
+  "version": "1.0.0",
+  "description": "2D Medical Image Analysis for Parkinson's Disease Detection",
+  "integration": {
+    "type": "react-component",
+    "entry": "src/App.tsx",
+    "routes": [
+      {
+        "path": "/2d-analysis",
+        "component": "App",
+        "title": "2D Image Analysis",
+        "description": "Comprehensive analysis of Parkinson's disease using 2D medical images"
+      },
+      {
+        "path": "/2d-analysis/dataset",
+        "component": "DatasetExplorer",
+        "title": "Dataset Explorer"
+      },
+      {
+        "path": "/2d-analysis/models",
+        "component": "ModelExecution",
+        "title": "Model Execution"
+      },
+      {
+        "path": "/2d-analysis/metrics",
+        "component": "MetricsComparison",
+        "title": "Metrics Comparison"
+      },
+      {
+        "path": "/2d-analysis/features",
+        "component": "FeatureDashboard",
+        "title": "Feature Dashboard"
+      },
+      {
+        "path": "/2d-analysis/visualizations",
+        "component": "Visualizations",
+        "title": "Data Visualizations"
+      }
+    ],
+    "dependencies": {
+      "@mui/material": "^5.x",
+      "@emotion/react": "^11.x",
+      "@emotion/styled": "^11.x",
+      "react-plotly.js": "^2.x",
+      "plotly.js-dist-min": "^2.x",
+      "react-router-dom": "^6.x"
+    },
+    "api": {
+      "baseUrl": "/api/2d-analysis",
+      "endpoints": {
+        "dataset": "/dataset",
+        "models": "/models",
+        "results": "/results",
+        "features": "/features"
+      }
+    }
+  },
+  "build": {
+    "outputDir": "dist",
+    "publicPath": "/2d-analysis/",
+    "assetsDir": "static"
+  },
+  "features": [
+    "Dataset browsing with 26 color channel variants",
+    "19 machine learning models execution",
+    "Comprehensive metrics comparison and ranking",
+    "90+ feature exploration and visualization",
+    "Interactive data visualizations",
+    "Real-time model performance monitoring",
+    "Export capabilities for results and charts"
+  ]
+}
