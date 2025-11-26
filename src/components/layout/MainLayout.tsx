@@ -16,11 +16,10 @@ import {
 import {
   Menu as MenuIcon,
   Dashboard as DashboardIcon,
-  Dataset as DatasetIcon,
+  Storage as DatasetIcon,
   ModelTraining as ModelIcon,
   Analytics as AnalyticsIcon,
   Visibility as FeaturesIcon,
-  BarChart as VisualizationIcon,
 } from '@mui/icons-material';
 import { useNavigate, useLocation } from 'react-router-dom';
 
@@ -36,7 +35,6 @@ const menuItems = [
   { text: 'Model Execution', icon: <ModelIcon />, path: '/models' },
   { text: 'Metrics Comparison', icon: <AnalyticsIcon />, path: '/metrics' },
   { text: 'Feature Dashboard', icon: <FeaturesIcon />, path: '/features' },
-  { text: 'Visualizations', icon: <VisualizationIcon />, path: '/visualizations' },
 ];
 
 export default function MainLayout({ children }: Props) {

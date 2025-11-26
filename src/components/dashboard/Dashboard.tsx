@@ -3,13 +3,13 @@ import {
   Box,
   Card,
   CardContent,
-  Grid,
   Typography,
   Chip,
   LinearProgress,
+  Grid,
 } from '@mui/material';
 import {
-  Dataset as DatasetIcon,
+  Storage as DatasetIcon,
   ModelTraining as ModelIcon,
   Analytics as AnalyticsIcon,
   Visibility as FeaturesIcon,

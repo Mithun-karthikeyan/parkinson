@@ -8,7 +8,7 @@ import DatasetExplorer from './components/dataset/DatasetExplorer';
 import ModelExecution from './components/models/ModelExecution';
 import MetricsComparison from './components/metrics/MetricsComparison';
 import FeatureDashboard from './components/features/FeatureDashboard';
-import Visualizations from './components/visualizations/Visualizations';
+// import Visualizations from './components/visualizations/Visualizations';
 import './App.css';
 
 const theme = createTheme({
@@ -36,7 +36,6 @@ function App() {
               <Route path="/models" element={<ModelExecution />} />
               <Route path="/metrics" element={<MetricsComparison />} />
               <Route path="/features" element={<FeatureDashboard />} />
-              <Route path="/visualizations" element={<Visualizations />} />
             </Routes>
           </MainLayout>
         </Box>

@@ -3,7 +3,6 @@ import {
   Box,
   Card,
   CardContent,
-  Grid,
   Typography,
   FormControl,
   InputLabel,
@@ -29,6 +28,7 @@ import {
   TableHead,
   TableRow,
   Paper,
+  Grid,
 } from '@mui/material';
 import {
   PlayArrow as RunIcon,
@@ -421,12 +421,12 @@ const ModelExecution: React.FC = () => {
         <DialogContent>
           {selectedResult && (
             <Grid container spacing={2}>
-              <Grid item xs={12}>
+              <Grid xs={12}>
                 <Typography variant="h6" gutterBottom>
                   {selectedResult.modelName} - {selectedResult.channel}
                 </Typography>
               </Grid>
-              <Grid item xs={6}>
+              <Grid xs={6}>
                 <Typography variant="body2">
                   <strong>Status:</strong> {selectedResult.status}
                 </Typography>
@@ -439,7 +439,7 @@ const ModelExecution: React.FC = () => {
                   </Typography>
                 )}
               </Grid>
-              <Grid item xs={6}>
+              <Grid xs={6}>
                 {selectedResult.status === 'completed' && (
                   <>
                     <Typography variant="body2">

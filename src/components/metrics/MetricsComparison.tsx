@@ -3,7 +3,6 @@ import {
   Box,
   Card,
   CardContent,
-  Grid,
   Typography,
   FormControl,
   InputLabel,
@@ -22,12 +21,13 @@ import {
   Chip,
   Alert,
 } from '@mui/material';
+import { Unstable_Grid2 as Grid } from '@mui/material';
 import {
   TrendingUp as TrendingUpIcon,
   TrendingDown as TrendingDownIcon,
   EmojiEvents as TrophyIcon,
 } from '@mui/icons-material';
-import Plot from 'react-plotly.js';
+// import Plot from 'react-plotly.js';
 
 interface MetricData {
   model: string;
@@ -152,8 +152,8 @@ const MetricsComparison: React.FC = () => {
 
   // Generate heatmap data
   const getHeatmapData = () => {
-    const models = [...new Set(metricsData.map(d => d.model))];
-    const channels = [...new Set(metricsData.map(d => d.channel))];
+    const models = Array.from(new Set(metricsData.map(d => d.model)));
+    const channels = Array.from(new Set(metricsData.map(d => d.channel)));
     
     const z: number[][] = [];
     const text: string[][] = [];
@@ -199,7 +199,7 @@ const MetricsComparison: React.FC = () => {
       <Card sx={{ mb: 3 }}>
         <CardContent>
           <Grid container spacing={2} alignItems="center">
-            <Grid item xs={12} sm={4}>
+            <Grid xs={12} sm={4}>
               <FormControl fullWidth>
                 <InputLabel>Metric</InputLabel>
                 <Select
@@ -217,7 +217,7 @@ const MetricsComparison: React.FC = () => {
               </FormControl>
             </Grid>
             
-            <Grid item xs={12} sm={8}>
+            <Grid xs={12} sm={8}>
               <Alert severity="info">
                 Showing results for {metricsData.length} model-channel combinations. 
                 Select different metrics to see how rankings change.
@@ -232,7 +232,7 @@ const MetricsComparison: React.FC = () => {
         <Tab label="Overall Rankings" />
         <Tab label="Best Models per Channel" />
         <Tab label="Best Channels per Model" />
-        <Tab label="Heatmap Visualization" />
+        <Tab label="Performance Overview" />
       </Tabs>
 
       {/* Overall Rankings */}
@@ -374,53 +374,47 @@ const MetricsComparison: React.FC = () => {
         </Card>
       )}
 
-      {/* Heatmap Visualization */}
+      {/* Performance Overview */}
       {tabValue === 3 && (
         <Card>
           <CardContent>
             <Typography variant="h6" gutterBottom>
-              Performance Heatmap: Models vs Channels
+              Performance Overview: Top Model-Channel Combinations
             </Typography>
             
-            <Box sx={{ width: '100%', overflowX: 'auto' }}>
-              <Plot
-                data={[
-                  {
-                    z: getHeatmapData().z,
-                    x: getHeatmapData().x,
-                    y: getHeatmapData().y,
-                    text: getHeatmapData().text,
-                    texttemplate: '%{text}',
-                    type: 'heatmap',
-                    colorscale: 'Viridis',
-                    hoverongaps: false,
-                  },
-                ]}
-                layout={{
-                  title: `${selectedMetric.charAt(0).toUpperCase() + selectedMetric.slice(1)} Performance Heatmap`,
-                  xaxis: {
-                    title: 'Color Channels',
-                    tickangle: -45,
-                  },
-                  yaxis: {
-                    title: 'Models',
-                  },
-                  width: Math.max(800, getHeatmapData().x.length * 30),
-                  height: Math.max(600, getHeatmapData().y.length * 25),
-                }}
-                config={{
-                  responsive: true,
-                  displayModeBar: true,
-                }}
-              />
-            </Box>
+            <TableContainer component={Paper} variant="outlined">
+              <Table size="small">
+                <TableHead>
+                  <TableRow>
+                    <TableCell>Rank</TableCell>
+                    <TableCell>Model</TableCell>
+                    <TableCell>Channel</TableCell>
+                    <TableCell align="right">Score</TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {getRankingData().slice(0, 10).map((item) => (
+                    <TableRow key={`${item.model}-${item.channel}`}>
+                      <TableCell>#{item.rank}</TableCell>
+                      <TableCell>{item.model}</TableCell>
+                      <TableCell>
+                        <Chip label={item.channel} size="small" variant="outlined" />
+                      </TableCell>
+                      <TableCell align="right">
+                        <strong>{formatPercentage(item.value)}</strong>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
           </CardContent>
         </Card>
       )}
 
       {/* Summary Statistics */}
       <Grid container spacing={3} sx={{ mt: 2 }}>
-        <Grid item xs={12} md={4}>
+        <Grid xs={12} md={4}>
           <Card>
             <CardContent>
               <Typography variant="h6" gutterBottom>
@@ -443,7 +437,7 @@ const MetricsComparison: React.FC = () => {
           </Card>
         </Grid>
         
-        <Grid item xs={12} md={4}>
+        <Grid xs={12} md={4}>
           <Card>
             <CardContent>
               <Typography variant="h6" gutterBottom>
@@ -459,7 +453,7 @@ const MetricsComparison: React.FC = () => {
           </Card>
         </Grid>
         
-        <Grid item xs={12} md={4}>
+        <Grid xs={12} md={4}>
           <Card>
             <CardContent>
               <Typography variant="h6" gutterBottom>

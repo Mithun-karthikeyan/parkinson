@@ -1,10 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Box,
   Card,
   CardContent,
   CardMedia,
-  Grid,
   Typography,
   FormControl,
   InputLabel,
@@ -20,6 +19,7 @@ import {
   TextField,
   Tabs,
   Tab,
+  Grid,
 } from '@mui/material';
 import {
   Image as ImageIcon,
@@ -27,6 +27,7 @@ import {
   Search as SearchIcon,
 } from '@mui/icons-material';
 import { SelectChangeEvent } from '@mui/material/Select';
+import ImageUploadTester from '../upload/ImageUploadTester';
 
 interface ImageData {
   id: string;
@@ -46,6 +47,8 @@ const DatasetExplorer: React.FC = () => {
   const [dialogOpen, setDialogOpen] = useState<boolean>(false);
   const [tabValue, setTabValue] = useState<number>(0);
   const imagesPerPage = 20;
+  const dirInputRef = useRef<HTMLInputElement | null>(null);
+  const [useLocalFiles, setUseLocalFiles] = useState<boolean>(false);
 
   // Mock data for demonstration - in real implementation, this would come from API
   const [images, setImages] = useState<ImageData[]>([]);
@@ -72,15 +75,15 @@ const DatasetExplorer: React.FC = () => {
       // In real implementation, fetch actual dataset from API
       const mockImages: ImageData[] = [];
       
-      // Generate mock data
+      // Generate mock data for ALL channels
       const classes = ['normal', 'parkinson'] as const;
-      for (let i = 1; i <= 200; i++) {
+      for (let i = 1; i <= 100; i++) { // Reduced count but include ALL channels
         for (const cls of classes) {
-          for (const channel of colorChannels.slice(0, 5)) { // Limit for demo
+          for (const channel of colorChannels) { // Include ALL 26 channels
             mockImages.push({
               id: `${channel}_${cls}_${i}`,
-              filename: `image_${i}.jpg`,
-              path: `/dataset/${channel}/${cls}/image_${i}.jpg`,
+              filename: `${cls}_${channel}_${String(i).padStart(3, '0')}.png`,
+              path: `/dataset/${channel}/${cls}/${cls}_${channel}_${String(i).padStart(3, '0')}.png`,
               class: cls,
               channel: channel,
               size: { width: 256, height: 256 }
@@ -150,6 +153,37 @@ const DatasetExplorer: React.FC = () => {
     return descriptions[channel] || 'Color channel variation';
   };
 
+  const handleDirectoryFiles = async (files: FileList) => {
+    const list: ImageData[] = [];
+    for (const f of Array.from(files)) {
+      if (!f.type.startsWith('image/')) continue;
+      const rel = (f as any).webkitRelativePath || f.name;
+      const parts = rel.split(/[\\/]/);
+      let channel = 'original';
+      let cls: 'normal' | 'parkinson' = 'normal';
+const idx = parts.findIndex((p: string) => p.toLowerCase() === 'normal' || p.toLowerCase() === 'parkinson');
+      if (idx > 0) {
+        channel = parts[idx - 1];
+        const c = parts[idx].toLowerCase();
+        cls = (c === 'parkinson' ? 'parkinson' : 'normal');
+      }
+      const url = URL.createObjectURL(f);
+      list.push({
+        id: `${channel}_${cls}_${f.name}`,
+        filename: f.name,
+        path: url,
+        class: cls,
+        channel,
+        size: undefined,
+      });
+    }
+    if (list.length > 0) {
+      setUseLocalFiles(true);
+      setImages(list);
+      setCurrentPage(1);
+    }
+  };
+
   return (
     <Box>
       <Typography variant="h4" gutterBottom>
@@ -164,6 +198,7 @@ const DatasetExplorer: React.FC = () => {
       <Tabs value={tabValue} onChange={(_, newValue) => setTabValue(newValue)} sx={{ mb: 3 }}>
         <Tab label="Image Gallery" />
         <Tab label="Dataset Statistics" />
+        <Tab label="Upload & Test" />
       </Tabs>
 
       {tabValue === 0 && (
@@ -171,6 +206,26 @@ const DatasetExplorer: React.FC = () => {
           {/* Controls */}
           <Card sx={{ mb: 3 }}>
             <CardContent>
+              <Box display="flex" gap={2} alignItems="center" sx={{ mb: 2 }}>
+                <Button variant="outlined" onClick={() => dirInputRef.current?.click()}>
+                  Load Channels Directory
+                </Button>
+                <Typography variant="body2" color="text.secondary">
+                  Select your output_channels folder to load real images
+                </Typography>
+                <input
+                  type="file"
+                  ref={dirInputRef}
+                  style={{ display: 'none' }}
+                  multiple
+                  // @ts-ignore
+                  webkitdirectory="true"
+                  onChange={(e) => {
+                    if (e.target.files) handleDirectoryFiles(e.target.files);
+                  }}
+                />
+              </Box>
+              
               <Grid container spacing={2} alignItems="center">
                 <Grid item xs={12} sm={3}>
                   <FormControl fullWidth>
@@ -253,21 +308,37 @@ const DatasetExplorer: React.FC = () => {
                   }}
                   onClick={() => handleImageClick(image)}
                 >
+                  {useLocalFiles ? (
+                    <img src={image.path} alt={image.filename} style={{ width: '100%', height: 200, objectFit: 'cover' }} />
+                  ) : (
                   <CardMedia
                     component="div"
                     sx={{
                       height: 200,
-                      backgroundColor: 'grey.200',
+                      backgroundColor: image.class === 'parkinson' ? 'rgba(211, 47, 47, 0.1)' : 'rgba(56, 142, 60, 0.1)',
                       display: 'flex',
+                      flexDirection: 'column',
                       alignItems: 'center',
                       justifyContent: 'center',
+                      position: 'relative',
+                      border: `3px solid ${image.class === 'parkinson' ? '#d32f2f' : '#388e3c'}`,
+                      borderRadius: 1,
+                      backgroundImage: `linear-gradient(45deg, ${image.class === 'parkinson' ? 'rgba(211, 47, 47, 0.05)' : 'rgba(56, 142, 60, 0.05)'} 25%, transparent 25%), linear-gradient(-45deg, ${image.class === 'parkinson' ? 'rgba(211, 47, 47, 0.05)' : 'rgba(56, 142, 60, 0.05)'} 25%, transparent 25%)`,
+                      backgroundSize: '20px 20px',
                     }}
                   >
-                    <ImageIcon sx={{ fontSize: 60, color: 'grey.400' }} />
-                    <Typography variant="caption" sx={{ position: 'absolute', bottom: 8 }}>
+                    <ImageIcon sx={{ fontSize: 40, color: image.class === 'parkinson' ? '#d32f2f' : '#388e3c', mb: 1 }} />
+                    <Typography variant="body2" sx={{ fontWeight: 'bold', textAlign: 'center' }}>
+                      {image.channel}
+                    </Typography>
+                    <Typography variant="caption" sx={{ textAlign: 'center', color: 'text.secondary' }}>
+                      {image.class.toUpperCase()}
+                    </Typography>
+                    <Typography variant="caption" sx={{ position: 'absolute', bottom: 4, fontSize: '0.7rem', opacity: 0.7 }}>
                       {image.filename}
                     </Typography>
                   </CardMedia>
+                  )}
                   <CardContent>
                     <Box display="flex" justifyContent="space-between" alignItems="center">
                       <Chip
@@ -302,6 +373,60 @@ const DatasetExplorer: React.FC = () => {
       )}
 
       {tabValue === 1 && (
+        <Grid container spacing={3}>
+          <Grid item xs={12} md={6}>
+            <Card>
+              <CardContent>
+                <Typography variant="h6" gutterBottom>
+                  Dataset Overview
+                </Typography>
+                <Typography variant="body2" gutterBottom>
+                  <strong>Total Images:</strong> {images.length.toLocaleString()}
+                </Typography>
+                <Typography variant="body2" gutterBottom>
+                  <strong>Normal Cases:</strong> {images.filter(img => img.class === 'normal').length.toLocaleString()}
+                </Typography>
+                <Typography variant="body2" gutterBottom>
+                  <strong>Parkinson Cases:</strong> {images.filter(img => img.class === 'parkinson').length.toLocaleString()}
+                </Typography>
+                <Typography variant="body2" gutterBottom>
+                  <strong>Color Channels:</strong> {colorChannels.length}
+                </Typography>
+              </CardContent>
+            </Card>
+          </Grid>
+          
+          <Grid item xs={12} md={6}>
+            <Card>
+              <CardContent>
+                <Typography variant="h6" gutterBottom>
+                  Channel Distribution
+                </Typography>
+                {colorChannels.slice(0, 10).map((channel) => {
+                  const count = images.filter(img => img.channel === channel).length;
+                  return (
+                    <Box key={channel} sx={{ mb: 1 }}>
+                      <Box display="flex" justifyContent="space-between">
+                        <Typography variant="body2">{channel}</Typography>
+                        <Typography variant="body2">{count} images</Typography>
+                      </Box>
+                    </Box>
+                  );
+                })}
+                <Typography variant="caption" color="text.secondary">
+                  Showing first 10 channels...
+                </Typography>
+              </CardContent>
+            </Card>
+          </Grid>
+        </Grid>
+      )}
+      
+      {tabValue === 2 && (
+        <ImageUploadTester />
+      )}
+      
+      {tabValue === 3 && (
         <Card>
           <CardContent>
             <Typography variant="h6" gutterBottom>
